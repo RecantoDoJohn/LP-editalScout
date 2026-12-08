@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#FFEECF">
+  <meta name="description" content="O EditalScout acompanha diários oficiais, identifica oportunidades de editais e divulga alertas pelo Telegram.">
+  <title>EditalScout — Acompanhe novas oportunidades</title>
+  <style>
+    :root {
+      --cream: #FFEECF;
+      --rose: #D36582;
+      --ink: #3C3C3C;
+      --paper: #FFF8EB;
+      --line: rgba(60, 60, 60, .14);
+      --muted: #746B65;
+      --max-width: 1120px;
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--cream);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; }
+    .container { width: min(var(--max-width), calc(100% - 48px)); margin-inline: auto; }
+
+    .header {
+      border-bottom: 1px solid var(--line);
+      background: rgba(255, 238, 207, .92);
+    }
+    .nav {
+      min-height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 28px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 850;
+      letter-spacing: -.045em;
+    }
+    .brand img {
+      width: 48px;
+      height: 48px;
+      display: block;
+      border-radius: 12px;
+      object-fit: cover;
+    }
+    .brand-name { font-size: 1.08rem; line-height: 1.1; }
+    .brand-caption {
+      display: block;
+      margin-top: 5px;
+      color: var(--muted);
+      font-size: .62rem;
+      font-weight: 700;
+      letter-spacing: .13em;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+      color: var(--muted);
+      font-size: .9rem;
+      font-weight: 650;
+    }
+    .nav-links a:hover { color: var(--rose); }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 48px;
+      padding: 0 21px;
+      border: 1px solid var(--rose);
+      border-radius: 999px;
+      background: var(--rose);
+      color: #fffaf5;
+      font-size: .9rem;
+      font-weight: 750;
+      transition: transform .18s ease, background .18s ease;
+    }
+    .button:hover { transform: translateY(-2px); background: #bd5571; }
+    .button svg { width: 17px; height: 17px; }
+    .button-outline {
+      color: var(--ink);
+      background: transparent;
+      border-color: var(--line);
+    }
+    .button-outline:hover { color: var(--ink); background: rgba(255,255,255,.4); }
+    .menu-toggle {
+      display: none;
+      border: 0;
+      padding: 8px;
+      background: transparent;
+      color: var(--ink);
+      cursor: pointer;
+    }
+
+    .hero { padding: 92px 0 100px; }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr);
+      align-items: center;
+      gap: 76px;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: var(--rose);
+      font-size: .75rem;
+      font-weight: 800;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 22px;
+      height: 2px;
+      background: var(--rose);
+    }
+    h1 {
+      max-width: 690px;
+      margin: 21px 0 22px;
+      font-size: clamp(3rem, 6.6vw, 5.7rem);
+      line-height: .99;
+      letter-spacing: -.075em;
+      font-weight: 850;
+    }
+    h1 span { color: var(--rose); }
+    .hero-copy {
+      max-width: 580px;
+      margin: 0;
+      color: var(--muted);
+      font-size: 1.12rem;
+      line-height: 1.8;
+    }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 32px; }
+    .hero-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      max-width: 520px;
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: .78rem;
+    }
+    .hero-note svg { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--rose); }
+
+    .logo-card {
+      position: relative;
+      display: grid;
+      min-height: 360px;
+      place-items: center;
+      overflow: hidden;
+      padding: 38px;
+      border-radius: 28px;
+      background: var(--rose);
+    }
+    .logo-card::before,
+    .logo-card::after {
+      content: "";
+      position: absolute;
+      width: 210px;
+      height: 210px;
+      border: 1px solid rgba(255, 238, 207, .22);
+      border-radius: 50%;
+    }
+    .logo-card::before { transform: translate(-42px, 34px); }
+    .logo-card::after { transform: translate(42px, -34px); }
+    .logo-card img {
+      position: relative;
+      z-index: 1;
+      width: min(230px, 78%);
+      aspect-ratio: 1;
+      display: block;
+      border: 10px solid rgba(255, 238, 207, .22);
+      border-radius: 25px;
+      object-fit: cover;
+      image-rendering: pixelated;
+      box-shadow: 0 18px 45px rgba(60, 60, 60, .12);
+    }
+    .logo-card-label {
+      position: absolute;
+      z-index: 2;
+      right: 22px;
+      bottom: 19px;
+      color: rgba(255, 238, 207, .9);
+      font-size: .67rem;
+      font-weight: 800;
+      letter-spacing: .16em;
+    }
+
+    .section { padding: 86px 0; }
+    .section-light { background: var(--paper); }
+    .section-heading { max-width: 650px; margin-bottom: 42px; }
+    .section-heading h2 {
+      margin: 13px 0 12px;
+      font-size: clamp(2.1rem, 4vw, 3.2rem);
+      line-height: 1.08;
+      letter-spacing: -.065em;
+    }
+    .section-heading p { margin: 0; color: var(--muted); font-size: 1rem; }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .feature {
+      padding: 28px 28px 30px 0;
+    }
+    .feature + .feature {
+      padding-left: 28px;
+      border-left: 1px solid var(--line);
+    }
+    .feature-number {
+      color: var(--rose);
+      font-size: .78rem;
+      font-weight: 850;
+      letter-spacing: .12em;
+    }
+    .feature h3 {
+      margin: 17px 0 8px;
+      font-size: 1.16rem;
+      letter-spacing: -.035em;
+    }
+    .feature p { margin: 0; color: var(--muted); font-size: .9rem; }
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 34px;
+    }
+    .step { padding-top: 19px; border-top: 2px solid var(--rose); }
+    .step h3 { margin: 15px 0 7px; font-size: 1.1rem; }
+    .step p { margin: 0; color: var(--muted); font-size: .9rem; }
+
+    .telegram {
+      padding: 72px 0;
+      background: var(--rose);
+      color: #fff8ec;
+    }
+    .telegram-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 36px;
+    }
+    .telegram-copy { max-width: 700px; }
+    .telegram .eyebrow { color: var(--cream); }
+    .telegram .eyebrow::before { background: var(--cream); }
+    .telegram h2 {
+      margin: 14px 0 9px;
+      font-size: clamp(2rem, 4vw, 3.1rem);
+      line-height: 1.08;
+      letter-spacing: -.06em;
+    }
+    .telegram p { margin: 0; color: rgba(255, 248, 236, .84); }
+    .telegram .button {
+      flex: none;
+      color: var(--ink);
+      background: var(--cream);
+      border-color: var(--cream);
+    }
+    .telegram .button:hover { background: #fff6e6; }
+
+    .disclaimer {
+      padding: 24px 0;
+      color: var(--muted);
+      background: var(--paper);
+      font-size: .78rem;
+      text-align: center;
+    }
+    footer {
+      padding: 26px 0;
+      border-top: 1px solid var(--line);
+      background: var(--paper);
+    }
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      color: var(--muted);
+      font-size: .8rem;
+    }
+    .footer-brand { display: inline-flex; align-items: center; gap: 9px; color: var(--ink); font-weight: 800; }
+    .footer-brand img { width: 28px; height: 28px; border-radius: 7px; object-fit: cover; }
+    .footer-links { display: flex; gap: 20px; }
+    .footer-links a:hover { color: var(--rose); }
+
+
+    .contact-section { padding: 78px 0 86px; background: var(--cream); }
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 32px;
+    }
+    .contact-link {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+      padding: 19px 16px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(255, 248, 235, .62);
+      transition: border-color .18s ease, transform .18s ease, background .18s ease;
+    }
+    .contact-link:hover {
+      border-color: var(--rose);
+      transform: translateY(-3px);
+      background: var(--paper);
+    }
+    .contact-icon {
+      flex: none;
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      color: var(--rose);
+      background: rgba(211, 101, 130, .12);
+    }
+    .contact-icon svg { width: 21px; height: 21px; }
+    .contact-meta { min-width: 0; }
+    .contact-name {
+      display: block;
+      font-size: .9rem;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+    .contact-value {
+      display: block;
+      margin-top: 4px;
+      overflow-wrap: anywhere;
+      color: var(--muted);
+      font-size: .76rem;
+      line-height: 1.35;
+    }
+    @media (max-width: 850px) {
+      .contact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .contact-grid { grid-template-columns: 1fr; }
+      .contact-section { padding: 62px 0; }
+    }
+
+    @media (max-width: 850px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 42px; }
+      .logo-card { min-height: 300px; }
+      .logo-card img { width: 190px; }
+      .telegram-inner { align-items: flex-start; flex-direction: column; }
+    }
+    @media (max-width: 640px) {
+      .container { width: min(100% - 34px, var(--max-width)); }
+      .nav { min-height: 70px; }
+      .menu-toggle { display: inline-flex; }
+      .nav > .button { display: none; }
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 70px;
+        left: 0;
+        right: 0;
+        z-index: 5;
+        padding: 18px 24px 22px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+        background: var(--cream);
+        border-bottom: 1px solid var(--line);
+      }
+      .nav-links.open { display: flex; }
+      .hero { padding: 66px 0 72px; }
+      h1 { font-size: clamp(2.8rem, 14vw, 4.5rem); }
+      .hero-copy { font-size: 1rem; }
+      .hero-actions { flex-direction: column; align-items: stretch; }
+      .hero-actions .button { width: 100%; }
+      .logo-card { min-height: 260px; padding: 28px; }
+      .logo-card img { width: 170px; }
+      .section { padding: 66px 0; }
+      .features, .steps { grid-template-columns: 1fr; }
+      .feature { padding: 24px 0; }
+      .feature + .feature { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); }
+      .telegram { padding: 60px 0; }
+      .telegram .button { width: 100%; }
+      .footer-inner { flex-direction: column; align-items: flex-start; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container nav">
+      <a class="brand" href="#inicio" aria-label="EditalScout — início">
+        <img src="cafe-ES.png" alt="Logo do EditalScout">
+        <span>
+          <span class="brand-name">EditalScout</span>
+          <span class="brand-caption">OPORTUNIDADES PÚBLICAS</span>
+        </span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="Navegação principal">
+        <a href="#sobre">O projeto</a>
+        <a href="#funcionamento">Como funciona</a>
+        <a href="#telegram">Telegram</a>
+        <a href="#contato">Contato</a>
+      </nav>
+
+      <a class="button nav-button" href="https://t.me/editalscout" target="_blank" rel="noopener noreferrer">
+        Acompanhar no Telegram
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M5 12h14M13 6l6 6-6 6"/>
+        </svg>
+      </a>
+
+      <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="navLinks">
+        <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <path d="M4 7h16M4 12h16M4 17h16"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" id="inicio">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">Editais e processos seletivos</span>
+          <h1>Menos procura.<br><span>Mais oportunidades.</span></h1>
+          <p class="hero-copy">
+            O EditalScout acompanha diários oficiais, identifica publicações de editais
+            e divulga alertas para ajudar você a encontrar novas oportunidades.
+          </p>
+          <div class="hero-actions">
+            <a class="button" href="https://t.me/editalscout" target="_blank" rel="noopener noreferrer">
+              Receber alertas no Telegram
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 6l6 6-6 6"/>
+              </svg>
+            </a>
+            <a class="button button-outline" href="#sobre">Conhecer o projeto</a>
+          </div>
+          <p class="hero-note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>
+            </svg>
+            Consulte sempre a publicação oficial para confirmar requisitos, prazos e condições.
+          </p>
+        </div>
+
+        <div class="logo-card" aria-label="Logo do EditalScout">
+          <img src="cafe-ES.png" alt="Logo pixel art do EditalScout: uma xícara com vapor">
+          <span class="logo-card-label">EDITALSCOUT</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-light" id="sobre">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">O projeto</span>
+          <h2>As publicações oficiais, mais fáceis de acompanhar.</h2>
+          <p>
+            O EditalScout automatiza parte da busca por oportunidades em diários oficiais,
+            reunindo a identificação e a divulgação de novas publicações em um fluxo mais simples.
+          </p>
+        </div>
+
+        <div class="features">
+          <article class="feature">
+            <span class="feature-number">01 / MONITORAMENTO</span>
+            <h3>Acompanha diários oficiais</h3>
+            <p>Consulta as fontes oficiais monitoradas pelo projeto em busca de novas publicações.</p>
+          </article>
+          <article class="feature">
+            <span class="feature-number">02 / IDENTIFICAÇÃO</span>
+            <h3>Analisa documentos</h3>
+            <p>Examina os documentos encontrados para identificar possíveis editais e processos seletivos.</p>
+          </article>
+          <article class="feature">
+            <span class="feature-number">03 / DIVULGAÇÃO</span>
+            <h3>Envia alertas</h3>
+            <p>Divulga as oportunidades identificadas no canal do EditalScout no Telegram.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="funcionamento">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">Como funciona</span>
+          <h2>Da publicação ao alerta.</h2>
+          <p>Um fluxo direto para facilitar o acompanhamento de novas oportunidades.</p>
+        </div>
+
+        <div class="steps">
+          <article class="step">
+            <span class="feature-number">ETAPA 01</span>
+            <h3>Monitoramento</h3>
+            <p>O sistema consulta os diários oficiais configurados.</p>
+          </article>
+          <article class="step">
+            <span class="feature-number">ETAPA 02</span>
+            <h3>Análise</h3>
+            <p>Os documentos encontrados passam por análise para identificar possíveis editais.</p>
+          </article>
+          <article class="step">
+            <span class="feature-number">ETAPA 03</span>
+            <h3>Notificação</h3>
+            <p>As oportunidades identificadas são divulgadas no Telegram, com referência à publicação.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="telegram" id="telegram">
+      <div class="container telegram-inner">
+        <div class="telegram-copy">
+          <span class="eyebrow">Acompanhe as publicações</span>
+          <h2>As novidades do EditalScout no seu Telegram.</h2>
+          <p>Entre no canal para acompanhar os alertas publicados pelo projeto.</p>
+        </div>
+        <a class="button" href="https://t.me/editalscout" target="_blank" rel="noopener noreferrer">
+          Acessar canal
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6"/>
+          </svg>
+        </a>
+      </div>
+    </section>
+
+
+    <section class="contact-section" id="contato">
+      <div class="container">
+        <div class="section-heading">
+          <span class="eyebrow">Contato</span>
+          <h2>Vamos nos conectar?</h2>
+          <p>Acompanhe meu trabalho, conheça os projetos ou entre em contato por um dos canais abaixo.</p>
+        </div>
+
+        <div class="contact-grid">
+          <a class="contact-link" href="https://www.linkedin.com/in/jo%C3%A3o-manuel-castro/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn de João Manuel Castro">
+            <span class="contact-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 9v10M5 5.5v.01M10 19v-6a3 3 0 0 1 6 0v6M10 10v9M3 9h4M3 19h4"/>
+              </svg>
+            </span>
+            <span class="contact-meta">
+              <span class="contact-name">LinkedIn</span>
+              <span class="contact-value">João Manuel Castro</span>
+            </span>
+          </a>
+
+          <a class="contact-link" href="mailto:jmcastro.dev@gmail.com" aria-label="Enviar e-mail para jmcastro.dev@gmail.com">
+            <span class="contact-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="5" width="18" height="14" rx="2"/>
+                <path d="m4 7 8 6 8-6"/>
+              </svg>
+            </span>
+            <span class="contact-meta">
+              <span class="contact-name">E-mail</span>
+              <span class="contact-value">jmcastro.dev@gmail.com</span>
+            </span>
+          </a>
+
+          <a class="contact-link" href="https://github.com/RecantoDoJohn" target="_blank" rel="noopener noreferrer" aria-label="GitHub RecantoDoJohn">
+            <span class="contact-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M9 19c-4.3 1.4-4.3-2.5-6-3m12 6v-3.2a2.8 2.8 0 0 0-.8-2.2c2.7-.3 5.5-1.3 5.5-6A4.7 4.7 0 0 0 18.4 7a4.3 4.3 0 0 0-.1-3s-1-.3-3.3 1.3a11.5 11.5 0 0 0-6 0C6.7 3.7 5.7 4 5.7 4a4.3 4.3 0 0 0-.1 3 4.7 4.7 0 0 0-1.3 3.6c0 4.7 2.8 5.7 5.5 6A2.8 2.8 0 0 0 9 18.8V22"/>
+              </svg>
+            </span>
+            <span class="contact-meta">
+              <span class="contact-name">GitHub</span>
+              <span class="contact-value">RecantoDoJohn</span>
+            </span>
+          </a>
+
+          <a class="contact-link" href="https://www.instagram.com/joaomanuel.dev/" target="_blank" rel="noopener noreferrer" aria-label="Instagram joaomanuel.dev">
+            <span class="contact-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="5"/>
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M17.5 6.5h.01"/>
+              </svg>
+            </span>
+            <span class="contact-meta">
+              <span class="contact-name">Instagram</span>
+              <span class="contact-value">@joaomanuel.dev</span>
+            </span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <div class="disclaimer">
+      O EditalScout é uma ferramenta de acompanhamento. A publicação oficial do órgão responsável é a referência definitiva.
+    </div>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <a class="footer-brand" href="#inicio">
+        <img src="cafe-ES.png" alt="">
+        EditalScout
+      </a>
+      <span>© <span id="year"></span> EditalScout. Oportunidades públicas em foco.</span>
+      <div class="footer-links">
+        <a href="#sobre">Projeto</a>
+        <a href="https://t.me/editalscout" target="_blank" rel="noopener noreferrer">Telegram</a>
+        <a href="#contato">Contato</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    const menuToggle = document.getElementById("menuToggle");
+    const navLinks = document.getElementById("navLinks");
+
+    menuToggle.addEventListener("click", () => {
+      const isOpen = navLinks.classList.toggle("open");
+      menuToggle.setAttribute("aria-expanded", String(isOpen));
+      menuToggle.setAttribute("aria-label", isOpen ? "Fechar menu" : "Abrir menu");
+    });
+
+    navLinks.querySelectorAll("a").forEach(link => {
+      link.addEventListener("click", () => {
+        navLinks.classList.remove("open");
+        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.setAttribute("aria-label", "Abrir menu");
+      });
+    });
+
+    document.getElementById("year").textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
